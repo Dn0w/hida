@@ -1,4 +1,4 @@
-# BT-KVM — Windows Platform (HID slice)
+# BT-KMA — Windows Platform (HID slice)
 
 The Windows tray app that turns this PC into a BLE keyboard+mouse for paired devices.
 This is the **HID vertical slice** — keyboard + mouse forwarding and quick-switch only.
@@ -8,8 +8,8 @@ A2DP audio and mic share are not wired yet (the core doesn't implement them yet)
 
 | Project | What it is |
 |---|---|
-| `core/BtKvm.Core` | Platform-agnostic logic (net8.0). Shared with future macOS build. |
-| `windows/BtKvm.Windows` | Tray app + Windows adapters (net8.0-windows). Output assembly: `BtKvm.exe`. |
+| `core/BtKma.Core` | Platform-agnostic logic (net8.0). Shared with future macOS build. |
+| `windows/BtKma.Windows` | Tray app + Windows adapters (net8.0-windows). Output assembly: `BtKma.exe`. |
 
 Windows-specific pieces:
 - `Platform/Win32InputCapture.cs` — global `WH_KEYBOARD_LL` / `WH_MOUSE_LL` hooks on a
@@ -27,20 +27,20 @@ the Linux dev box). **Running requires Windows 10 1703+ (build 15063) with a Blu
 # On Windows, from repo root:
 dotnet build -c Release
 # or run directly:
-dotnet run --project windows/BtKvm.Windows
+dotnet run --project windows/BtKma.Windows
 ```
 
-Run as a normal user. To control elevated/admin windows on the target, run BtKvm elevated too
+Run as a normal user. To control elevated/admin windows on the target, run BtKma elevated too
 (UIPI restricts low-level hooks from seeing input bound for higher-integrity windows).
 
 ## Manual test plan (must be done on real Windows hardware — cannot be automated on Linux)
 
 Prereqs: a Windows PC with Bluetooth LE, and a test "central" device (iPad / Android / another PC).
 
-1. **Launch** — run `BtKvm.exe`. A tray icon appears. On a machine with no BT radio you'll get
-   an error balloon ("BT-KVM failed to start") — expected.
+1. **Launch** — run `BtKma.exe`. A tray icon appears. On a machine with no BT radio you'll get
+   an error balloon ("BT-KMA failed to start") — expected.
 2. **Pair** — on the *central* device, open Bluetooth settings and look for this PC / a HID
-   accessory, and pair. (BT-KVM advertises the HID service while running.)
+   accessory, and pair. (BT-KMA advertises the HID service while running.)
 3. **Auto-register** — once the central subscribes to HID notifications, it appears in the tray
    menu (auto-registered as `Device <id>`, marked `●` connected).
 4. **Activate** — click the device in the tray menu. It gets the `◉` marker and a "Switched"
@@ -52,7 +52,7 @@ Prereqs: a Windows PC with Bluetooth LE, and a test "central" device (iPad / And
    the active device within a fraction of a second, with no stuck modifier keys across switches.
 7. **Broadcast** — enable "Broadcast Mode"; input should now go to all connected devices at once.
 8. **Persistence** — Quit, relaunch; previously seen devices and the broadcast setting are
-   restored from `%APPDATA%\BtKvm\config.json`.
+   restored from `%APPDATA%\BtKma\config.json`.
 
 ## Known limitations / caveats (honest status)
 

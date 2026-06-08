@@ -1,8 +1,8 @@
-# BT-KVM — Claude Code Project Brief
+# BT-KMA — Claude Code Project Brief
 
 ## What It Is
 
-BT-KVM is a **Windows + macOS** system tray / menu bar application that makes a PC act as a
+BT-KMA is a **Windows + macOS** system tray / menu bar application that makes a PC act as a
 Bluetooth peripheral — simultaneously providing:
 
 - **HID** (keyboard + mouse forwarding to paired devices via BLE GATT)
@@ -45,7 +45,7 @@ Only one device plays audio at a time (A2DP single active stream — AVDTP suspe
 ## Repository Structure (Monorepo)
 
 ```
-bt-kvm/
+bt-kma/
 ├── CLAUDE.md                          ← this file
 ├── FUNCTION-SPEC.md                   ← full function specification
 │
@@ -59,8 +59,8 @@ bt-kvm/
 │   └── Persistence / Settings
 │
 ├── windows/
-│   ├── BtKvm.sln
-│   ├── BtKvm/
+│   ├── BtKma.sln
+│   ├── BtKma/
 │   │   ├── Platform/
 │   │   │   ├── WinRTGATT.cs           ← IBLEAdapter
 │   │   │   ├── Win32A2DP.cs           ← IA2DPAdapter
@@ -73,8 +73,8 @@ bt-kvm/
 │       └── sbc_wrapper.dll
 │
 └── macos/
-    ├── BtKvm.xcodeproj
-    └── BtKvm/
+    ├── BtKma.xcodeproj
+    └── BtKma/
         ├── Platform/
         │   ├── CoreBTGATT.swift        ← IBLEAdapter
         │   ├── IOBluetoothA2DP.swift   ← IA2DPAdapter

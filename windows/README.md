@@ -1,8 +1,16 @@
-# BT-KMA — Windows Platform (HID slice)
+# BT-KMA — Windows Platform
 
-The Windows tray app that turns this PC into a BLE keyboard+mouse for paired devices.
-This is the **HID vertical slice** — keyboard + mouse forwarding and quick-switch only.
-A2DP audio and mic share are not wired yet (the core doesn't implement them yet).
+The Windows tray app that turns this PC into a multi-device Bluetooth peripheral: BLE
+keyboard+mouse (HID), A2DP audio sink, and mic share, with quick-switch via tray click,
+**hotkeys**, and **screen edges**.
+
+**Maturity tiers (read this before testing):**
+- 🟢 **HID + switching** — keyboard/mouse forwarding, quick-switch, hotkeys, edge detection.
+  These are the parts you can exercise now; hotkey/edge switching is even testable with no
+  paired device.
+- 🟠 **Audio (A2DP / mic share)** — fully wired (NAudio WASAPI, managed Opus, AVDTP signaling,
+  L2CAP transport) but **never run on hardware** and the SBC decoder needs a native `sbc.dll`.
+  Expect to iterate. See "Audio caveats" below.
 
 ## Projects
 
@@ -51,25 +59,42 @@ Prereqs: a Windows PC with Bluetooth LE, and a test "central" device (iPad / And
 6. **Quick switch** — pair a second device, click between them in the menu; input should follow
    the active device within a fraction of a second, with no stuck modifier keys across switches.
 7. **Broadcast** — enable "Broadcast Mode"; input should now go to all connected devices at once.
-8. **Persistence** — Quit, relaunch; previously seen devices and the broadcast setting are
-   restored from `%APPDATA%\BtKma\config.json`.
+8. **Hotkeys** (no central needed to observe) — default bindings: `Ctrl+Alt+→` / `Ctrl+Alt+←`
+   cycle the active device, `Ctrl+Alt+B` toggles broadcast. The tray active marker + balloon
+   should change as you press them (with ≥2 devices present).
+9. **Edge switching** (no central needed to observe) — enable "Edge Switching". The four screen
+   edges auto-map to the first connected devices; slam the cursor into an edge → it switches to
+   that device. Tune dead-zone/dwell in the config file.
+10. **Mic Share** — enable "Mic Share"; the PC mic is captured (WASAPI) and streamed as RTP/Opus
+    to each device's UDP endpoint. Receiving requires a network-mic receiver (e.g. VB-Audio) on
+    the device side.
+11. **Audio (A2DP)** — pair as a Bluetooth *audio* device; play audio from the source. ⚠️ See
+    audio caveats — this path is unverified.
+12. **Persistence** — Quit, relaunch; devices, broadcast, mic, mix, and edge settings restore
+    from `%APPDATA%\BtKma\config.json`.
 
 ## Known limitations / caveats (honest status)
 
-- **Not yet runtime-verified.** All code here is written to the documented WinRT/Win32 APIs and
-  compiles clean, but it has **not been executed on hardware** (developed on Linux). Expect to
-  iterate on step 5/6 against a real central.
+- **Not runtime-verified.** Everything compiles clean (0 warnings) and 90 core unit tests pass,
+  but the app has **never been executed on Windows hardware** (developed on Linux). The HID and
+  switching tiers should work; the audio tier is more likely to need iteration.
 - **Per-device BLE random address** (`SetRandomAddress`) is a no-op: WinRT `GattServiceProvider`
   advertises a single identity. Distinct per-device identities need the Multi-Adapter path (P2).
-- **Windows as a HID-over-GATT peripheral** is only partially supported by the OS; some central
-  OSes accept the advertised HID service, others ignore it. This is the main runtime risk to
-  validate first.
-- `Protocol Mode` / `HID Control Point` writes from the central are accepted but not acted on
-  in this slice.
+- **Windows as a HID-over-GATT peripheral** is only partially supported by the OS; validate first.
+
+### Audio caveats (the 🟠 tier)
+- **SBC decode needs a native `sbc.dll`** (bluez libsbc) beside the exe. Without it, A2DP media
+  packets are dropped (no audio) but the app still runs — `NativeSbcDecoder` degrades gracefully.
+- **A2DP SDP record isn't published yet** (`Win32A2dpTransport.RegisterSdp` is a TODO), so most
+  sources won't discover the PC as a speaker until that's wired (WSASetService /
+  BluetoothSetServiceState). The L2CAP listen/accept/AVDTP signaling scaffolding is in place.
+- **Opus mic** uses managed Concentus (no native dep); **G.711** is a pure-C# fallback codec.
 
 ## What's tested automatically (on any OS)
 
-`dotnet test` runs 59 unit tests covering the core: HID report formatting, the VK→HID usage
-map, input translation, active-connection routing, broadcast, quick-switch sequencing,
-device auto-registration, and settings persistence. The Windows adapters themselves are thin
-glue over OS APIs and are exercised by the manual plan above.
+`dotnet test` runs **90 unit tests** covering the core: HID report formatting, VK→HID mapping,
+input translation, active-connection routing, broadcast, quick-switch sequencing, device
+auto-registration, settings (schema + get/set/reset), connection-priority planning, edge
+detection (dwell/debounce/multi-monitor), hotkey mapping, audio gain/mix routing, RTP
+packetization, AVDTP message coding, and G.711 encoding. The platform adapters are thin glue
+over OS APIs and are exercised by the manual plan above.

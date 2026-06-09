@@ -39,6 +39,15 @@ public sealed class QuickSwitchEngine
     public event EventHandler<SwitchCompletedEventArgs>? SwitchCompleted;
     public event EventHandler<SwitchFailedEventArgs>? SwitchFailed;
 
+    /// <summary>Optional A2DP module — when set, switching suspends/resumes audio streams.</summary>
+    public Audio.A2dpModule? A2dp { get; set; }
+
+    /// <summary>Optional audio router — when set, switching retargets single-source playback.</summary>
+    public Audio.AudioRouter? AudioRouter { get; set; }
+
+    /// <summary>Optional mic module — when set, switching retargets the mic stream (follow-active).</summary>
+    public Mic.MicModule? Mic { get; set; }
+
     /// <summary>Sets the cycle order used by <see cref="SwitchToNext"/> / <see cref="SwitchToPrevious"/>.</summary>
     public void SetSwitchOrder(IEnumerable<Guid> deviceIds) =>
         _switchOrder = deviceIds.ToList();
@@ -75,8 +84,12 @@ public sealed class QuickSwitchEngine
         var start = DateTimeOffset.UtcNow;
         var from = _devices.ActiveDevice;
 
-        // HID slice switch sequence (A2DP/mic steps to be added with those modules):
-        _hid.SetActiveConnection(handle.Value);   // <1ms pointer swap
+        // Atomic switch sequence (FUNCTION-SPEC.md §6). Audio steps run only when wired.
+        if (from is not null) A2dp?.SuspendStream(from.Id);   // async ~100ms
+        _hid.SetActiveConnection(handle.Value);                // <1ms pointer swap
+        Mic?.SetActiveDevice(deviceId);                        // <1ms
+        AudioRouter?.SetActiveDevice(deviceId);
+        A2dp?.ResumeStream(deviceId);                          // async ~200ms
         _devices.MarkActive(deviceId);
 
         SwitchCompleted?.Invoke(this, new SwitchCompletedEventArgs

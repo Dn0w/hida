@@ -98,6 +98,26 @@ public sealed class DeviceManager
         RaiseStateChanged(device);
     }
 
+    /// <summary>Updates which features (HID/Audio/Mic) are enabled for a device.</summary>
+    public void SetDeviceRole(Guid deviceId, IEnumerable<DeviceRole> roles)
+    {
+        if (!_devices.TryGetValue(deviceId, out var device)) return;
+        device.Roles.Clear();
+        foreach (var r in roles) device.Roles.Add(r);
+        RaiseStateChanged(device);
+    }
+
+    /// <summary>Updates per-device volume (0.0–1.0). Fires <see cref="DeviceVolumeChanged"/>.</summary>
+    public void SetDeviceVolume(Guid deviceId, float level)
+    {
+        if (!_devices.TryGetValue(deviceId, out var device)) return;
+        device.Volume = Math.Clamp(level, 0f, 1f);
+        DeviceVolumeChanged?.Invoke(this, (deviceId, device.Volume));
+    }
+
+    /// <summary>Raised when a device's volume changes, so the AudioRouter can be updated.</summary>
+    public event EventHandler<(Guid DeviceId, float Level)>? DeviceVolumeChanged;
+
     private void OnCentralConnected(object? sender, CentralConnectedEventArgs e)
     {
         if (!_addrIndex.TryGetValue(e.Address, out var deviceId))

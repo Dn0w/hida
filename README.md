@@ -1,4 +1,4 @@
-# BT-KMA
+# HIDA
 
 Turn a PC into a multi-device **Bluetooth peripheral** — BLE keyboard/mouse (HID), A2DP audio
 sink, and mic share — with an atomic quick-switch engine to redirect input and audio between
@@ -15,9 +15,9 @@ paired devices via screen edges, hotkeys, or a tray/menu-bar click.
 
 | Path | What |
 |------|------|
-| [`core/BtKma.Core`](core/BtKma.Core) | Platform-agnostic logic (.NET 8). Shared across platforms. |
-| [`core/BtKma.Core.Tests`](core/BtKma.Core.Tests) | xUnit tests (run on any OS). |
-| [`windows/BtKma.Windows`](windows) | Windows tray app + WinRT/Win32 adapters. See [windows/README.md](windows/README.md). |
+| [`core/Hida.Core`](core/Hida.Core) | Platform-agnostic logic (.NET 8). Shared across platforms. |
+| [`core/Hida.Core.Tests`](core/Hida.Core.Tests) | xUnit tests (run on any OS). |
+| [`windows/Hida.Windows`](windows) | Windows tray app + WinRT/Win32 adapters. See [windows/README.md](windows/README.md). |
 | [`CLAUDE.md`](CLAUDE.md) | Project brief. |
 | [`FUNCTION-SPEC.md`](FUNCTION-SPEC.md) | Full 16-module function specification. |
 

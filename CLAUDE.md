@@ -1,8 +1,8 @@
-# BT-KMA — Claude Code Project Brief
+# HIDA — Claude Code Project Brief
 
 ## What It Is
 
-BT-KMA is a **Windows + macOS** system tray / menu bar application that makes a PC act as a
+HIDA is a **Windows + macOS** system tray / menu bar application that makes a PC act as a
 Bluetooth peripheral — simultaneously providing:
 
 - **HID** (keyboard + mouse forwarding to paired devices via BLE GATT)
@@ -45,7 +45,7 @@ Only one device plays audio at a time (A2DP single active stream — AVDTP suspe
 ## Repository Structure (Monorepo)
 
 ```
-bt-kma/
+hida/
 ├── CLAUDE.md                          ← this file
 ├── FUNCTION-SPEC.md                   ← full function specification
 │
@@ -59,8 +59,8 @@ bt-kma/
 │   └── Persistence / Settings
 │
 ├── windows/
-│   ├── BtKma.sln
-│   ├── BtKma/
+│   ├── Hida.sln
+│   ├── Hida/
 │   │   ├── Platform/
 │   │   │   ├── WinRTGATT.cs           ← IBLEAdapter
 │   │   │   ├── Win32A2DP.cs           ← IA2DPAdapter
@@ -73,8 +73,8 @@ bt-kma/
 │       └── sbc_wrapper.dll
 │
 └── macos/
-    ├── BtKma.xcodeproj
-    └── BtKma/
+    ├── Hida.xcodeproj
+    └── Hida/
         ├── Platform/
         │   ├── CoreBTGATT.swift        ← IBLEAdapter
         │   ├── IOBluetoothA2DP.swift   ← IA2DPAdapter

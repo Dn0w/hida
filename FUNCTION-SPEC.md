@@ -1,4 +1,4 @@
-# BT-KMA — Function Specification
+# HIDA — Function Specification
 
 ## Platform Targets
 - **Windows 10/11** — C# WPF/WinUI3
@@ -671,7 +671,7 @@ System tray (Windows) or menu bar (macOS) for status display and quick actions.
 #### `TrayUI.buildMenu()`
 - Rebuilds tray menu dynamically from current device list
 ```
-● BT-KMA                          [icon reflects connection status]
+● HIDA                          [icon reflects connection status]
 ├── iPad Pro      ◉  HID·A·M      ← active, all features
 ├── iPhone 15     ●  HID·A·M      ← connected standby
 ├── MacBook Air   ◌  HID          ← connecting
@@ -863,8 +863,8 @@ Config file management with atomic writes and schema versioning.
 ### Functions
 
 #### `Persistence.getConfigPath() → string`
-- Windows: `%APPDATA%\BtKma\config.json`
-- macOS: `~/Library/Application Support/BtKma/config.json`
+- Windows: `%APPDATA%\Hida\config.json`
+- macOS: `~/Library/Application Support/Hida/config.json`
 
 #### `Persistence.readConfig() → Settings`
 - Reads and deserializes config JSON
